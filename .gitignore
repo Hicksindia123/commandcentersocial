@@ -1,0 +1,38 @@
+# Environment & Credentials (NEVER commit secrets)
+.env
+.env.*
+!.env.example
+*Keys*.txt
+Amazon Seller SP API Keys.txt
+*service-account*.json
+*credentials*.json
+commandcentresocial-*.json
+*.pem
+*.key
+
+# Python / Backend
+backend/.venv/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/playwright-report/
+frontend/test-results/
+*.tsbuildinfo
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db

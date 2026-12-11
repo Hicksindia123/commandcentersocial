@@ -1,0 +1,122 @@
+services:
+  - type: web
+    name: hicks-amazon-command-centre-api
+    runtime: python
+    rootDir: backend
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: LOG_LEVEL
+        value: INFO
+      - key: AMAZON_SP_API_ENDPOINT
+        value: https://sellingpartnerapi-eu.amazon.com
+      - key: AMAZON_MARKETPLACE_ID
+        value: A21TJRUUN4KGV
+      - key: SCHEDULER_ENABLED
+        value: "false"
+      - key: AMAZON_LWA_CLIENT_ID
+        sync: false
+      - key: AMAZON_LWA_CLIENT_SECRET
+        sync: false
+      - key: AMAZON_LWA_REFRESH_TOKEN
+        sync: false
+      - key: GOOGLE_SERVICE_ACCOUNT_JSON
+        sync: false
+      - key: GOOGLE_SPREADSHEET_ID
+        sync: false
+      - key: APP_SECRET_KEY
+        sync: false
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD_HASH
+        sync: false
+      - key: VIEWER_EMAIL
+        sync: false
+      - key: VIEWER_PASSWORD_HASH
+        sync: false
+
+  - type: cron
+    name: hicks-sync-orders
+    runtime: python
+    rootDir: backend
+    schedule: "*/15 * * * *"
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m app.jobs.run_job orders_sync_api
+    envVars:
+      - fromGroup: hicks-shared-secrets
+
+  - type: cron
+    name: hicks-sync-order-status
+    runtime: python
+    rootDir: backend
+    schedule: "*/30 * * * *"
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m app.jobs.run_job order_status_sync
+    envVars:
+      - fromGroup: hicks-shared-secrets
+
+  - type: cron
+    name: hicks-sync-inventory
+    runtime: python
+    rootDir: backend
+    schedule: "0 * * * *"
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m app.jobs.run_job inventory_sync
+    envVars:
+      - fromGroup: hicks-shared-secrets
+
+  - type: cron
+    name: hicks-sync-returns
+    runtime: python
+    rootDir: backend
+    schedule: "0 */4 * * *"
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m app.jobs.run_job returns_sync
+    envVars:
+      - fromGroup: hicks-shared-secrets
+
+  - type: cron
+    name: hicks-aggregate-daily-sales
+    runtime: python
+    rootDir: backend
+    schedule: "0 */6 * * *"
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m app.jobs.run_job sales_reports_sync
+    envVars:
+      - fromGroup: hicks-shared-secrets
+
+  - type: cron
+    name: hicks-sync-settlements
+    runtime: python
+    rootDir: backend
+    schedule: "0 */12 * * *"
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m app.jobs.run_job settlements_sync
+    envVars:
+      - fromGroup: hicks-shared-secrets
+
+  - type: cron
+    name: hicks-sync-listings
+    runtime: python
+    rootDir: backend
+    schedule: "0 2 * * *"
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m app.jobs.run_job listings_sync
+    envVars:
+      - fromGroup: hicks-shared-secrets
+
+  - type: cron
+    name: hicks-daily-snapshot
+    runtime: python
+    rootDir: backend
+    schedule: "30 2 * * *"
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m app.jobs.run_job daily_snapshot
+    envVars:
+      - fromGroup: hicks-shared-secrets
